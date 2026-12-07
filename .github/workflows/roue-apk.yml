@@ -1,0 +1,43 @@
+name: APK Roue de la Vie 5h15
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.roue-android/**'
+      - '.github/workflows/roue-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Construire l'APK
+        working-directory: .roue-android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Nommer l'APK
+        run: cp .roue-android/app/build/outputs/apk/release/app-release.apk RoueDeLaVie-5h15.apk
+
+      - name: Publier l'APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: roue-apk-${{ github.run_number }}
+          name: Roue de la Vie 5h15 pour Android (${{ github.run_number }})
+          body: Appli Android de la Roue de la Vie 5h15. Télécharge RoueDeLaVie-5h15.apk sur ton téléphone, ouvre-le et touche Installer.
+          files: RoueDeLaVie-5h15.apk
+          make_latest: true
